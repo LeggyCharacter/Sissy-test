@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ultimate Sissy Test / Το Απόλυτο Sissy Test</title>
+<style>
+  :root {
+    --pink: #ff6b9d;
+    --dark-pink: #e84393;
+    --light-pink: #ffe0f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #ffe0f0 0%, #fff5f8 50%, #ffe6f2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    max-width: 520px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(255, 107, 157, 0.25);
+    overflow: hidden;
+    border: 3px solid #ff9ec5;
+  }
+  .header {
+    background: linear-gradient(135deg, #ff6b9d, #e84393);
+    color: white;
+    text-align: center;
+    padding: 28px 20px 20px;
+    position: relative;
+  }
+  .header::before, .header::after {
+    content: '♥';
+    position: absolute;
+    font-size: 28px;
+    opacity: 0.6;
+  }
+  .header::before { top: 12px; left: 20px; }
+  .header::after { top: 12px; right: 20px; }
+  .header h1 { font-size: 26px; font-weight: 800; }
+  .header p { margin-top: 6px; font-size: 14px; opacity: 0.95; }
+  .lang-switch {
+    text-align: center;
+    padding: 10px;
+    background: #fff5f8;
+  }
+  .lang-switch button {
+    margin: 0 6px;
+    padding: 6px 16px;
+    font-size: 14px;
+    border-radius: 20px;
+  }
+  .section { padding: 18px 20px; border-bottom: 1px solid #ffe0f0; }
+  .section h2 {
+    background: #ff6b9d;
+    color: white;
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .section .max {
+    float: right;
+    background: #ffe0f0;
+    color: #e84393;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  label:hover { background: #fff5f8; border-radius: 8px; margin: 0 -8px; padding: 10px 8px; }
+  input[type="checkbox"] {
+    width: 20px; height: 20px; accent-color: #e84393; flex-shrink: 0; margin-top: 2px;
+  }
+  .pts {
+    margin-left: auto; background: #e84393; color: white; font-size: 13px;
+    font-weight: 700; padding: 2px 9px; border-radius: 12px; white-space: nowrap;
+  }
+  #result { display: none; text-align: center; padding: 30px 20px 40px; background: linear-gradient(180deg, #fff 0%, #ffe6f2 100%); }
+  .grade { font-size: 34px; font-weight: 800; color: #e84393; margin: 10px 0; }
+  .score { font-size: 22px; color: #ff6b9d; font-weight: 700; }
+  .percent { font-size: 16px; color: #888; margin-top: 4px; }
+  button {
+    background: linear-gradient(135deg, #ff6b9d, #e84393);
+    color: white; border: none; padding: 14px 40px; font-size: 17px; font-weight: 700;
+    border-radius: 30px; cursor: pointer; margin: 20px auto; display: block;
+    box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4);
+  }
+  button:hover { transform: translateY(-2px); }
+  .footer { text-align: center; padding: 16px; font-size: 13px; color: #e84393; background: #fff5f8; }
+  #conclusion {
+    margin-top: 20px; padding: 16px; background: #fff5f8; border-radius: 16px;
+    font-size: 15px; line-height: 1.55; color: #444; text-align: left;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>~ The Ultimate Sissy Test ~</h1>
+    <p id="subtitle">Τσέκαρε τι έχεις κάνει / Tick what you've done</p>
+  </div>
+
+  <div class="lang-switch">
+    <button type="button" onclick="setLang('el')">🇬🇷 Ελληνικά</button>
+    <button type="button" onclick="setLang('en')">🇬🇧 English</button>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div id="result">
+    <div style="font-size:18px; color:#e84393;" id="resultTitle">Ο Βαθμός σου / Your Grade</div>
+    <div class="grade" id="gradeName"></div>
+    <div class="score" id="scoreText"></div>
+    <div class="percent" id="percentText"></div>
+    
+    <!-- Progress to next level -->
+    <div id="progressContainer" style="margin: 16px auto; width: 90%; max-width: 400px;">
+      <div style="font-size:13px; color:#e84393; margin-bottom:6px;" id="nextLevelText"></div>
+      <div style="background:#ffe0f0; border-radius:12px; height:14px; overflow:hidden;">
+        <div id="progressBar" style="height:100%; background:linear-gradient(90deg,#ff6b9d,#e84393); width:0%; transition:width 0.6s;"></div>
+      </div>
+    </div>
+
+    <div id="conclusion"></div>
+
+    <!-- Badges -->
+    <div id="badges" style="margin-top:18px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;"></div>
+
+    <!-- Next Quests -->
+    <div id="quests" style="margin-top:18px; padding:14px; background:#fff5f8; border-radius:14px; text-align:left; font-size:14px; line-height:1.5;"></div>
+
+    <button type="button" id="resetBtn">Ξανά / Again</button>
+  </div>
+
+  <div class="footer">
+    Post your score + grade · Created for sharing
+  </div>
+</div>
+
+<script>
+const questions = {
+  el: [
+    { cat: "Πορνό & Ύπνωση", items: [
+      { pts: 1, text: "Έχω δει gay ή trans πορνό από περιέργεια" },
+      { pts: 2, text: "Έχω δει sissy ή feminization πορνό" },
+      { pts: 3, text: "Έχω δει sissy hypno" },
+      { pts: 4, text: "Βλέπω sissy hypno ή sissy πορνό εβδομαδιαία για 3+ μήνες" },
+      { pts: 5, text: "Πλέον βλέπω μόνο gay, trans ή sissy περιεχόμενο" }
+    ]},
+    { cat: "Ρούχα & Μακιγιάζ", items: [
+      { pts: 1, text: "Έχω φορέσει γυναικεία εσώρουχα (panties)" },
+      { pts: 2, text: "Έχω ολόκληρο θηλυκό ντύσιμο (συμπεριλαμβανομένης περούκας)" },
+      { pts: 3, text: "Έχω φορέσει μακιγιάζ" },
+      { pts: 4, text: "Έχω αγοράσει θηλυκά ρούχα/εσώρουχα από φυσικό κατάστημα" },
+      { pts: 5, text: "Έχω βγει δημόσια πλήρως ντυμένος/η ως γυναίκα" }
+    ]},
+    { cat: "Συμπεριφορά & Έκθεση", items: [
+      { pts: 1, text: "Έχω ξυρίσει ολόκληρο το σώμα μου λείο" },
+      { pts: 2, text: "Έχω σταματήσει να αυνανίζομαι με το χέρι (μόνο μέσω κώλου/προστάτη)" },
+      { pts: 3, text: "Έχω φορέσει κρυφά εσώρουχα ή buttplug σε δημόσιο χώρο" },
+      { pts: 4, text: "Έχω εκτεθεί online (φωτογραφίες, βίντεο ή cam)" },
+      { pts: 5, text: "Δεν έχω κάνει σεξ με γυναίκες για 6+ μήνες" }
+    ]},
+    { cat: "Παιχνίδια", items: [
+      { pts: 1, text: "Έχω ρουφήξει dildo" },
+      { pts: 2, text: "Έχω γαμήσει τον εαυτό μου με dildo" },
+      { pts: 3, text: "Έχω φορέσει κλουβί αγνότητας για 2+ εβδομάδες" },
+      { pts: 4, text: "Έχω εκπαιδεύσει τον κώλο μου τακτικά (εβδομαδιαία) για 3+ μήνες" },
+      { pts: 5, text: "Έχω βάλει παιχνίδι μεγέθους γροθιάς ή XXL" }
+    ]},
+    { cat: "Σεξ Μόνος", items: [
+      { pts: 1, text: "Έχω βάλει δάχτυλα στον κώλο μου" },
+      { pts: 2, text: "Έχω αυνανιστεί ντυμένος/η με εσώρουχα (με sissy πορνό ή hypno)" },
+      { pts: 3, text: "Έχω εκσπερματώσει στο πρόσωπό μου" },
+      { pts: 4, text: "Έχω καταπιεί το δικό μου σπέρμα" },
+      { pts: 5, text: "Έχω κάνει sissygasm (οργασμό χωρίς χέρια)" }
+    ]},
+    { cat: "Σεξ με Άλλους", items: [
+      { pts: 1, text: "Έχω φιλήσει άντρα" },
+      { pts: 2, text: "Έχω ρουφήξει πέος" },
+      { pts: 3, text: "Με έχει γαμήσει άντρας" },
+      { pts: 4, text: "Έχω καταπιεί σπέρμα άντρα ή έχω δεχτεί facial" },
+      { pts: 5, text: "Με έχουν γαμήσει χωρίς προφυλακτικό και με έχουν γεμίσει (creampie)" }
+    ]}
+  ],
+  en: [
+    { cat: "Porn & Hypno", items: [
+      { pts: 1, text: "Watched gay or trans porn out of curiosity" },
+      { pts: 2, text: "Watched sissy or feminization porn" },
+      { pts: 3, text: "Watched sissy hypno" },
+      { pts: 4, text: "Watched sissy hypno or sissy porn weekly for 3+ months" },
+      { pts: 5, text: "Only watch gay, trans or sissy content now" }
+    ]},
+    { cat: "Clothing & Makeup", items: [
+      { pts: 1, text: "Worn panties" },
+      { pts: 2, text: "Own a complete feminine outfit, including a wig" },
+      { pts: 3, text: "Worn makeup" },
+      { pts: 4, text: "Bought feminine clothing or lingerie in a physical store" },
+      { pts: 5, text: "Gone out in public fully dressed as a woman" }
+    ]},
+    { cat: "Behaviour & Exposure", items: [
+      { pts: 1, text: "Shaved your entire body smooth" },
+      { pts: 2, text: "Stopped stroking: only masturbate via your ass/prostate" },
+      { pts: 3, text: "Secretly worn lingerie or a buttplug in public" },
+      { pts: 4, text: "Exposed yourself online (photos, video or cam)" },
+      { pts: 5, text: "No sex with women for 6+ months" }
+    ]},
+    { cat: "Toys", items: [
+      { pts: 1, text: "Sucked a dildo" },
+      { pts: 2, text: "Fucked yourself with a dildo" },
+      { pts: 3, text: "Worn a chastity cage for 2+ weeks" },
+      { pts: 4, text: "Trained your ass regularly (weekly) for 3+ months" },
+      { pts: 5, text: "Taken a fist-sized or XXL toy" }
+    ]},
+    { cat: "Sexual Activities: Solo", items: [
+      { pts: 1, text: "Fingered your ass" },
+      { pts: 2, text: "Masturbated dressed in lingerie (with sissy porn or hypno)" },
+      { pts: 3, text: "Cum on your own face" },
+      { pts: 4, text: "Swallowed your own cum" },
+      { pts: 5, text: "Had a sissygasm (hands-free orgasm, no touching your cock)" }
+    ]},
+    { cat: "Sexual Activities: With Others", items: [
+      { pts: 1, text: "Kissed a man" },
+      { pts: 2, text: "Sucked a cock" },
+      { pts: 3, text: "Been fucked by a man" },
+      { pts: 4, text: "Swallowed a man’s cum or been facialized" },
+      { pts: 5, text: "Been fucked bareback and creampied" }
+    ]}
+  ]
+};
+
+const conclusions = {
+  el: {
+    curious: "Μόλις ξεκινάς και ακόμα κοιτάς από μακριά σαν να βλέπεις ταινία τρόμου. Συμβουλή για level up: Δες μερικά sissy hypno και φόρεσε ένα panties. Το επόμενο level σε περιμένει!",
+    rising: "Ανεβαίνεις και αρχίζεις να λες «καλά, αυτό δεν είναι και τόσο περίεργο». Συμβουλή: Αγόρασε ένα μικρό dildo και δοκίμασε solo. Rising → Slutty είναι πιο κοντά απ’ όσο νομίζεις!",
+    slutty: "Είσαι επίσημα slutty και το ξέρεις. Χαμογελάς όταν το λες. Συμβουλή για Cock Princess: Βγες λίγο online ή δοκίμασε με άλλον. Το 55 είναι στη γωνία!",
+    princess: "Cock Princess mode: activated. Έχεις εμπειρία και attitude. Συμβουλή για Porn Star: Πιο regular training + bareback adventure. Το 73 σε περιμένει βασίλισσα!",
+    pornstar: "Porn Star Sissy! Έχεις κάνει σχεδόν τα πάντα. Συμβουλή: Τώρα πια μόνο extreme challenges ή να διδάξεις άλλους. Είσαι το τελικό boss!"
+  },
+  en: {
+    curious: "Just starting out and still watching from a safe distance. Level-up tip: Watch some sissy hypno and wear panties. Next level is waiting!",
+    rising: "You're rising and starting to think 'okay this isn't that weird'. Tip: Buy a small dildo and try solo. Rising → Slutty is closer than you think!",
+    slutty: "Officially a slutty sissy and you know it. You're smiling right now. Tip for Cock Princess: Expose a bit online or try with someone. 55 is around the corner!",
+    princess: "Cock Princess mode: activated. You have experience and attitude. Tip for Porn Star: More regular training + bareback adventure. 73 is waiting, queen!",
+    pornstar: "Porn Star Sissy! You've done almost everything. Tip: Only extreme challenges left or teach others. You're the final boss!"
+  }
+};
+
+let currentLang = 'el';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('subtitle').textContent = lang === 'el' 
+    ? "Τσέκαρε τι έχεις κάνει και δες τον βαθμό σου" 
+    : "Tick what you've done and see your grade";
+  document.getElementById('resetBtn').textContent = lang === 'el' ? 'Ξανά' : 'Again';
+  
+  // Update result page texts if visible
+  if (document.getElementById('result').style.display === 'block') {
+    // Re-run calculation to refresh all texts in new language
+    calculate();
+  } else {
+    document.getElementById('calcBtn')?.remove();
+    renderQuiz();
+  }
+}
+
+function renderQuiz() {
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = '';
+  const data = questions[currentLang];
+
+  data.forEach(section => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    div.innerHTML = `<span class="max">max 15</span><h2>${section.cat}</h2>`;
+    section.items.forEach(item => {
+      const label = document.createElement('label');
+      label.innerHTML = `<input type="checkbox" data-pts="${item.pts}"> ${item.text} <span class="pts">+${item.pts}</span>`;
+      div.appendChild(label);
+    });
+    quiz.appendChild(div);
+  });
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'calcBtn';
+  btn.textContent = currentLang === 'el' ? 'Δες τον Βαθμό σου' : 'See Your Grade';
+  btn.onclick = calculate;
+  quiz.appendChild(btn);
+}
+
+function calculate() {
+  const checks = document.querySelectorAll('input[type="checkbox"]:checked');
+  let total = 0;
+  const categoryScores = [0,0,0,0,0,0]; // 6 categories
+  const categoryMax = 15;
+
+  checks.forEach(c => {
+    const pts = parseInt(c.getAttribute('data-pts') || 0);
+    total += pts;
+    // Approximate category by parent section index
+    const section = c.closest('.section');
+    if (section) {
+      const sections = [...document.querySelectorAll('.section')];
+      const idx = sections.indexOf(section);
+      if (idx >= 0) categoryScores[idx] += pts;
+    }
+  });
+
+  const thresholds = [0, 19, 37, 55, 73, 90];
+  const gradeNames = ['Curious Sissy', 'Rising Sissy', 'Slutty Sissy', 'Cock Princess Sissy', 'Porn Star Sissy'];
+  let level = 0;
+  for (let i = 1; i < thresholds.length; i++) {
+    if (total >= thresholds[i]) level = i;
+  }
+  const grade = gradeNames[Math.min(level, gradeNames.length-1)];
+  const nextThreshold = thresholds[Math.min(level+1, thresholds.length-1)];
+  const prevThreshold = thresholds[level];
+  const progressInLevel = total - prevThreshold;
+  const levelRange = nextThreshold - prevThreshold;
+  const progressPercent = level >= 4 ? 100 : Math.min(100, Math.round((progressInLevel / levelRange) * 100));
+
+  const percent = Math.round((total / 90) * 100);
+
+  // Conclusions (keep existing funny ones)
+  const conclusions = {
+    el: {
+      0: "Μόλις ξεκινάς και ακόμα κοιτάς από μακριά. Συμβουλή: Δες sissy hypno και φόρεσε panties!",
+      1: "Ανεβαίνεις! Συμβουλή: Αγόρασε μικρό dildo και δοκίμασε solo.",
+      2: "Επίσημα slutty! Συμβουλή: Βγες λίγο online ή δοκίμασε με άλλον.",
+      3: "Cock Princess mode! Συμβουλή: Regular training + bareback adventure.",
+      4: "Porn Star! Συμβουλή: Extreme challenges ή δίδαξε άλλους. Final boss!"
+    },
+    en: {
+      0: "Just starting out. Tip: Watch sissy hypno and wear panties!",
+      1: "Rising! Tip: Buy a small dildo and try solo.",
+      2: "Officially slutty! Tip: Expose online or try with someone.",
+      3: "Cock Princess! Tip: Regular training + bareback adventure.",
+      4: "Porn Star! Tip: Extreme challenges or teach others. Final boss!"
+    }
+  };
+  const conclusion = conclusions[currentLang][level] || conclusions[currentLang][0];
+
+  // Badges
+  const badgeNames = currentLang === 'el' 
+    ? ["Porn Master", "Fashion Sissy", "Exhibitionist", "Toy Expert", "Solo Legend", "Partner Player"]
+    : ["Porn Master", "Fashion Sissy", "Exhibitionist", "Toy Expert", "Solo Legend", "Partner Player"];
+  let badgesHTML = '';
+  categoryScores.forEach((score, i) => {
+    if (score >= 12) {
+      badgesHTML += `<span style="background:#e84393; color:white; padding:6px 12px; border-radius:16px; font-size:13px;">${badgeNames[i]} ★</span>`;
+    }
+  });
+  if (!badgesHTML) badgesHTML = `<span style="color:#aaa; font-size:13px;">${currentLang==='el'?'Κανένα badge ακόμα...':'No badges yet...'}</span>`;
+
+  // Next Quests
+  let quests = currentLang === 'el' ? '<strong>Επόμενα Quests:</strong><br>' : '<strong>Next Quests:</strong><br>';
+  const questSuggestions = currentLang === 'el' ? [
+    "Δες περισσότερα sissy hypno",
+    "Αγόρασε θηλυκά ρούχα από κατάστημα",
+    "Φόρεσε κρυφά lingerie ή plug έξω",
+    "Δοκίμασε μεγαλύτερο toy",
+    "Κάνε sissygasm",
+    "Φίλησε ή ρούφηξε άντρα"
+  ] : [
+    "Watch more sissy hypno",
+    "Buy feminine clothes in a store",
+    "Wear lingerie or plug in public",
+    "Try a bigger toy",
+    "Achieve a sissygasm",
+    "Kiss or suck a man"
+  ];
+  categoryScores.forEach((score, i) => {
+    if (score < 8) {
+      quests += `• ${questSuggestions[i]}<br>`;
+    }
+  });
+  if (quests.endsWith('<br>')) quests = quests.slice(0, -4);
+  if (categoryScores.every(s => s >= 8)) quests += currentLang==='el' ? 'Είσαι σχεδόν maxed! Πήγαινε για τα τελευταία points.' : 'Almost maxed! Go for the last points.';
+
+  // Update DOM
+  document.getElementById('gradeName').textContent = grade;
+  document.getElementById('scoreText').textContent = total + " / 90 points";
+  document.getElementById('percentText').textContent = percent + "%";
+  document.getElementById('conclusion').textContent = conclusion;
+  document.getElementById('resultTitle').textContent = currentLang === 'el' ? 'Ο Βαθμός σου' : 'Your Grade';
+  document.getElementById('nextLevelText').textContent = level >= 4 
+    ? (currentLang==='el' ? 'Max Level!' : 'Max Level!') 
+    : (currentLang==='el' ? `Προς ${gradeNames[level+1]}` : `To ${gradeNames[level+1]}`);
+  document.getElementById('progressBar').style.width = progressPercent + '%';
+  document.getElementById('badges').innerHTML = badgesHTML;
+  document.getElementById('quests').innerHTML = quests;
+
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+}
+
+document.getElementById('resetBtn').addEventListener('click', function() {
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  renderQuiz();
+});
+
+// Start
+renderQuiz();
+</script>
+</body>
+</html>
